@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projektgovernance Model — TV 2 Teknologi · Søren Kim Hansen</title>
+<style>
+:root {
+  --tv2: #E30613; --tv2-dark: #A80410; --tv2-light: #FDECEA;
+  --navy: #0D1B2A; --navy-mid: #1A2E42;
+  --gold: #C8A96E; --gold-light: #F5EDD8;
+  --white: #fff; --off: #F9F8F6; --mid: #E5E7EB; --soft: #6B7280;
+  --text: #111827;
+  --green: #059669; --green-bg: #D1FAE5;
+  --amber: #D97706; --amber-bg: #FEF3C7;
+  --blue: #1D4ED8; --blue-bg: #DBEAFE;
+  --purple: #7C3AED; --purple-bg: #EDE9FE;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--off);color:var(--text);line-height:1.6}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(13,27,42,0.97);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:60px;box-shadow:0 2px 20px rgba(0,0,0,0.3)}
+.nav-left{display:flex;align-items:center;gap:1.5rem}
+.nav-back{color:rgba(255,255,255,0.6);text-decoration:none;font-size:0.82rem;display:flex;align-items:center;gap:0.4rem;transition:color 0.2s}
+.nav-back:hover{color:var(--gold)}
+.nav-brand{color:#fff;font-weight:700;font-size:0.95rem}
+.nav-brand span{color:var(--tv2)}
+.nav-badge{background:rgba(227,6,19,0.15);border:1px solid rgba(227,6,19,0.3);color:var(--tv2);font-size:0.72rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:2rem;letter-spacing:0.5px}
+.nav-author{color:rgba(255,255,255,0.5);font-size:0.78rem}
+
+/* HERO */
+.hero{background:var(--navy);min-height:70vh;display:flex;align-items:center;justify-content:center;padding:100px 2.5rem 60px;text-align:center}
+.hero-inner{max-width:780px;width:100%}
+.hero-eyebrow{display:flex;align-items:center;gap:0.75rem;justify-content:center;margin-bottom:1.5rem}
+.hero-line{width:36px;height:2px;background:var(--tv2)}
+.hero-eyebrow-text{color:var(--tv2);font-size:0.78rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(1.8rem,4.5vw,2.8rem);font-weight:900;color:#fff;line-height:1.1;margin-bottom:1rem}
+h1 span{color:var(--tv2)}
+.hero-sub{font-size:1rem;color:rgba(255,255,255,0.65);max-width:620px;margin:0 auto 2rem;line-height:1.8}
+.hero-disclaimer{background:rgba(227,6,19,0.1);border:1px solid rgba(227,6,19,0.25);border-radius:0.5rem;padding:0.75rem 1.25rem;font-size:0.8rem;color:rgba(255,255,255,0.7);margin-bottom:2rem;max-width:580px;margin-left:auto;margin-right:auto}
+.tech-badges{display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;margin-bottom:2rem}
+.tech-badge{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);font-size:0.75rem;font-weight:600;padding:0.3rem 0.8rem;border-radius:2rem}
+.btn-primary{background:var(--tv2);color:#fff;font-weight:700;font-size:0.875rem;padding:0.75rem 1.75rem;border-radius:0.5rem;text-decoration:none;border:none;cursor:pointer;transition:opacity 0.2s;display:inline-block}
+.btn-primary:hover{opacity:0.88}
+
+/* SECTIONS */
+section{padding:5rem 2.5rem}
+.section-inner{max-width:1020px;margin:0 auto}
+.section-label{font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv2);margin-bottom:0.75rem}
+h2{font-size:1.75rem;font-weight:800;color:var(--text);margin-bottom:0.5rem}
+.section-sub{color:var(--soft);font-size:0.95rem;margin-bottom:2rem}
+.divider{width:48px;height:3px;background:var(--tv2);margin-bottom:2.5rem;border-radius:2px}
+
+/* ── INITIATIV-KLASSIFICERING ── */
+.classifier{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+@media(max-width:720px){.classifier{grid-template-columns:1fr}}
+.clf-form{background:var(--white);border:1px solid var(--mid);border-radius:1rem;padding:1.75rem;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.clf-form h3{font-size:1.05rem;font-weight:700;margin-bottom:1.25rem;color:var(--text)}
+.clf-group{margin-bottom:1.25rem}
+.clf-label{font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:0.5rem;display:block}
+.clf-options{display:flex;gap:0.5rem;flex-wrap:wrap}
+.clf-opt{flex:1;min-width:80px;border:1.5px solid var(--mid);border-radius:0.5rem;padding:0.5rem 0.6rem;text-align:center;font-size:0.8rem;font-weight:600;cursor:pointer;color:var(--soft);transition:all 0.15s;background:var(--white);user-select:none}
+.clf-opt:hover{border-color:var(--tv2);color:var(--tv2)}
+.clf-opt.selected{border-color:var(--tv2);background:var(--tv2-light);color:var(--tv2-dark)}
+.clf-btn{width:100%;background:var(--navy);color:#fff;border:none;border-radius:0.5rem;padding:0.8rem;font-size:0.9rem;font-weight:700;cursor:pointer;margin-top:0.5rem;transition:background 0.2s}
+.clf-btn:hover{background:var(--navy-mid)}
+
+.clf-result{background:var(--white);border:1px solid var(--mid);border-radius:1rem;padding:1.75rem;box-shadow:0 2px 12px rgba(0,0,0,0.06);min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.clf-placeholder{color:var(--mid);font-style:italic;font-size:0.9rem}
+.result-icon{font-size:3rem;margin-bottom:1rem}
+.result-title{font-size:1.5rem;font-weight:900;margin-bottom:0.5rem}
+.result-desc{font-size:0.85rem;color:var(--soft);margin-bottom:1.25rem;line-height:1.7}
+.result-tags{display:flex;flex-wrap:wrap;gap:0.4rem;justify-content:center}
+.result-tag{font-size:0.74rem;font-weight:600;padding:0.25rem 0.65rem;border-radius:2rem;border:1px solid currentColor}
+
+/* ── PORTFOLIO ── */
+.portfolio-intro{display:grid;grid-template-columns:repeat(5,1fr);gap:0.75rem;margin-bottom:2rem}
+.p-stat{background:var(--white);border:1px solid var(--mid);border-radius:0.75rem;padding:1rem;text-align:center}
+.p-stat-num{font-size:1.8rem;font-weight:900;line-height:1}
+.p-stat-label{font-size:0.72rem;color:var(--soft);font-weight:600;margin-top:0.25rem}
+
+.domain-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+@media(max-width:900px){.domain-grid{grid-template-columns:repeat(2,1fr)}}
+.domain-card{background:var(--white);border:1px solid var(--mid);border-radius:0.875rem;padding:1.25rem;position:relative;transition:box-shadow 0.2s}
+.domain-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.1)}
+.domain-icon{font-size:1.5rem;margin-bottom:0.5rem}
+.domain-name{font-size:0.85rem;font-weight:700;color:var(--text);margin-bottom:0.75rem}
+.domain-initiatives{display:flex;flex-direction:column;gap:0.35rem}
+.init-chip{font-size:0.72rem;font-weight:600;padding:0.25rem 0.6rem;border-radius:0.35rem;border-left:3px solid currentColor;background:var(--off);display:flex;align-items:center;justify-content:space-between;gap:0.4rem}
+.init-chip .init-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.init-chip .init-badge{font-size:0.65rem;font-weight:700;padding:0.1rem 0.4rem;border-radius:2rem;flex-shrink:0}
+
+/* Initiative detail */
+.initiatives-list{display:flex;flex-direction:column;gap:1rem;margin-top:1.5rem}
+.init-row{background:var(--white);border:1px solid var(--mid);border-radius:0.875rem;padding:1.25rem 1.5rem;display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center}
+.init-row-left{display:flex;flex-direction:column;gap:0.25rem}
+.init-row-name{font-weight:700;font-size:0.95rem}
+.init-row-domains{font-size:0.75rem;color:var(--soft)}
+.init-row-right{display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem}
+.level-badge{font-size:0.75rem;font-weight:700;padding:0.3rem 0.8rem;border-radius:2rem}
+
+/* ── GOVERNANCE PRINCIPLES ── */
+.principles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:3rem}
+@media(max-width:720px){.principles-grid{grid-template-columns:1fr}}
+.principle-card{background:var(--white);border:1px solid var(--mid);border-radius:0.875rem;padding:1.5rem;border-top:4px solid var(--tv2)}
+.principle-num{font-size:0.72rem;font-weight:700;color:var(--tv2);letter-spacing:1px;text-transform:uppercase;margin-bottom:0.5rem}
+.principle-title{font-weight:800;font-size:1rem;margin-bottom:0.5rem;color:var(--text)}
+.principle-body{font-size:0.82rem;color:var(--soft);line-height:1.7}
+
+/* Decision flow */
+.decision-flow{background:var(--white);border:1px solid var(--mid);border-radius:1rem;padding:2rem;overflow-x:auto}
+.decision-flow h3{font-size:1rem;font-weight:700;margin-bottom:1.5rem;color:var(--text)}
+.flow-row{display:flex;align-items:stretch;gap:0;margin-bottom:1rem}
+.flow-cell{flex:1;border:1px solid var(--mid);padding:0.75rem 0.9rem;font-size:0.8rem;position:relative}
+.flow-cell:not(:last-child){border-right:none}
+.flow-cell:first-child{border-radius:0.5rem 0 0 0.5rem;background:var(--navy);color:#fff;font-weight:700;display:flex;align-items:center}
+.flow-cell.f-team{background:var(--green-bg);color:var(--green);font-weight:700;border-radius:0 0.5rem 0.5rem 0}
+.flow-cell.f-coord{background:var(--blue-bg);color:var(--blue);font-weight:700;border-radius:0 0.5rem 0.5rem 0}
+.flow-cell.f-pm{background:var(--amber-bg);color:var(--amber);font-weight:700;border-radius:0 0.5rem 0.5rem 0}
+.flow-cell.f-prog{background:var(--purple-bg);color:var(--purple);font-weight:700;border-radius:0 0.5rem 0.5rem 0}
+.flow-crit{flex:2;border:1px solid var(--mid);padding:0.75rem 0.9rem;font-size:0.79rem;color:var(--soft);border-left:none;border-right:none;display:flex;align-items:center}
+.flow-mandate{flex:2;border:1px solid var(--mid);border-left:none;padding:0.75rem 0.9rem;font-size:0.79rem;color:var(--soft);display:flex;align-items:center;border-radius:0}
+.flow-header{display:flex;gap:0;margin-bottom:0.5rem}
+.flow-header-cell{flex:1;font-size:0.72rem;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:0.5px;padding:0.4rem 0.9rem;background:var(--off);border:1px solid var(--mid)}
+.flow-header-cell:not(:last-child){border-right:none}
+.flow-header-cell:first-child{border-radius:0.5rem 0 0 0}
+.flow-header-cell:last-child{border-radius:0 0.5rem 0 0;flex:2}
+.flow-header-cell.fh2{flex:2;border-right:none}
+
+/* OKR strip */
+.okr-strip{background:var(--navy);border-radius:1rem;padding:2rem;margin-top:2.5rem;color:#fff}
+.okr-strip h3{font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:1.25rem}
+.okr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:720px){.okr-grid{grid-template-columns:1fr}}
+.okr-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:0.75rem;padding:1.1rem}
+.okr-obj{font-size:0.8rem;font-weight:700;color:var(--gold);margin-bottom:0.5rem}
+.okr-kr{font-size:0.75rem;color:rgba(255,255,255,0.65);margin-bottom:0.3rem;display:flex;align-items:center;gap:0.4rem}
+.okr-kr::before{content:'→';color:var(--tv2);flex-shrink:0}
+
+/* FOOTER */
+footer{background:var(--navy);padding:2.5rem;text-align:center;color:rgba(255,255,255,0.5);font-size:0.82rem}
+footer a{color:rgba(255,255,255,0.6);text-decoration:none}
+footer a:hover{color:var(--gold)}
+footer strong{color:rgba(255,255,255,0.8)}
+
+/* UTILS */
+.tag-green{background:var(--green-bg);color:var(--green)}
+.tag-amber{background:var(--amber-bg);color:var(--amber)}
+.tag-blue{background:var(--blue-bg);color:var(--blue)}
+.tag-purple{background:var(--purple-bg);color:var(--purple)}
+.tag-red{background:var(--tv2-light);color:var(--tv2-dark)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <a href="ai_showcase.html" class="nav-back">← Tilbage til showcase</a>
+    <span class="nav-brand">TV 2 Teknologi · <span>Projektgovernance</span></span>
+    <span class="nav-badge">PROOF OF CONCEPT</span>
+  </div>
+  <span class="nav-author">Søren Kim Hansen · 2026</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <div class="hero-line"></div>
+      <span class="hero-eyebrow-text">Leder af projektledelsesteamet · TV 2 Teknologi</span>
+      <div class="hero-line"></div>
+    </div>
+    <h1>En projektmodel der <span>virker</span> i en produktorganisation</h1>
+    <p class="hero-sub">TV 2 Teknologis 8 domæner med autonome produktteams styret efter OKRs kræver en projektgovernance der understøtter — ikke modarbejder — teamenes hastighed og selvstændighed. Her er min tilgang til år 1.</p>
+    <div class="hero-disclaimer">
+      📋 Dette er et proof of concept udarbejdet af Søren Kim Hansen som del af ansøgningen til stillingen som Leder af projektledelsesteamet. Data, teams og initiativer er illustrative.
+    </div>
+    <div class="tech-badges">
+      <span class="tech-badge">Domain-Driven Design</span>
+      <span class="tech-badge">OKR-alignment</span>
+      <span class="tech-badge">Agil programledelse</span>
+      <span class="tech-badge">Governance without bureaucracy</span>
+      <span class="tech-badge">Cross-domain koordination</span>
+    </div>
+    <a href="#klassificering" class="btn-primary">Se modellen</a>
+  </div>
+</section>
+
+<!-- ══ INITIATIV-KLASSIFICERING ══ -->
+<section id="klassificering">
+  <div class="section-inner">
+    <div class="section-label">Interaktivt beslutningsværktøj</div>
+    <h2>Hvornår har et initiativ brug for en projektleder?</h2>
+    <p class="section-sub">Det vigtigste spørgsmål i governance-modellen. Svaret baseres på fire faktorer — og resultatet er klart og konsistent for hele organisationen.</p>
+    <div class="divider"></div>
+
+    <div class="classifier">
+      <div class="clf-form">
+        <h3>⚡ Vurder et initiativ</h3>
+
+        <div class="clf-group">
+          <label class="clf-label">1. Antal domæner involveret</label>
+          <div class="clf-options">
+            <div class="clf-opt" data-group="domains" data-val="1" onclick="selectOpt(this)">1 domæne</div>
+            <div class="clf-opt" data-group="domains" data-val="2" onclick="selectOpt(this)">2–3 domæner</div>
+            <div class="clf-opt" data-group="domains" data-val="3" onclick="selectOpt(this)">4+ domæner</div>
+          </div>
+        </div>
+
+        <div class="clf-group">
+          <label class="clf-label">2. Strategisk prioritet</label>
+          <div class="clf-options">
+            <div class="clf-opt" data-group="strategic" data-val="1" onclick="selectOpt(this)">Lav</div>
+            <div class="clf-opt" data-group="strategic" data-val="2" onclick="selectOpt(this)">Middel</div>
+            <div class="clf-opt" data-group="strategic" data-val="3" onclick="selectOpt(this)">Høj</div>
+          </div>
+        </div>
+
+        <div class="clf-group">
+          <label class="clf-label">3. Teknisk kompleksitet & afhængigheder</label>
+          <div class="clf-options">
+            <div class="clf-opt" data-group="complexity" data-val="1" onclick="selectOpt(this)">Lav</div>
+            <div class="clf-opt" data-group="complexity" data-val="2" onclick="selectOpt(this)">Middel</div>
+            <div class="clf-opt" data-group="complexity" data-val="3" onclick="selectOpt(this)">Høj</div>
+          </div>
+        </div>
+
+        <div class="clf-group">
+          <label class="clf-label">4. Estimeret varighed</label>
+          <div class="clf-options">
+            <div class="clf-opt" data-group="duration" data-val="1" onclick="selectOpt(this)">&lt; 3 mdr</div>
+            <div class="clf-opt" data-group="duration" data-val="2" onclick="selectOpt(this)">3–9 mdr</div>
+            <div class="clf-opt" data-group="duration" data-val="3" onclick="selectOpt(this)">&gt; 9 mdr</div>
+          </div>
+        </div>
+
+        <button class="clf-btn" onclick="classify()">Vurder initiativ →</button>
+      </div>
+
+      <div class="clf-result" id="clf-result">
+        <div class="clf-placeholder">Udfyld de fire faktorer og klik "Vurder" for at se anbefalingen</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PORTFOLIO OVERBLIK ══ -->
+<section id="portfolio" style="background:var(--white)">
+  <div class="section-inner">
+    <div class="section-label">Tværgående overblik</div>
+    <h2>Portfolio — aktive initiativer på tværs af domæner</h2>
+    <p class="section-sub">TV 2 Teknologis 8 domæner med simulerede aktive initiativer. I år 1 etableres dette overblik som et levende styringsredskab — opdateret løbende og synligt for alle interessenter.</p>
+    <div class="divider"></div>
+
+    <!-- Stats -->
+    <div class="portfolio-intro">
+      <div class="p-stat">
+        <div class="p-stat-num" style="color:var(--navy)">8</div>
+        <div class="p-stat-label">Domæner</div>
+      </div>
+      <div class="p-stat">
+        <div class="p-stat-num" style="color:var(--tv2)">5</div>
+        <div class="p-stat-label">Aktive initiativer</div>
+      </div>
+      <div class="p-stat">
+        <div class="p-stat-num" style="color:var(--purple)">2</div>
+        <div class="p-stat-label">Programledelse</div>
+      </div>
+      <div class="p-stat">
+        <div class="p-stat-num" style="color:var(--amber)">2</div>
+        <div class="p-stat-label">Projektledelse</div>
+      </div>
+      <div class="p-stat">
+        <div class="p-stat-num" style="color:var(--blue)">1</div>
+        <div class="p-stat-label">Koordinator</div>
+      </div>
+    </div>
+
+    <!-- Domain grid -->
+    <div class="domain-grid">
+
+      <div class="domain-card">
+        <div class="domain-icon">📡</div>
+        <div class="domain-name">Live & Distribution</div>
+        <div class="domain-initiatives">
+          <div class="init-chip" style="color:var(--amber);border-left-color:var(--amber)">
+            <span class="init-name">Medieworkflow Auto.</span>
+            <span class="init-badge tag-amber">PL</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain-card">
+        <div class="domain-icon">▶️</div>
+        <div class="domain-name">Streaming & Play</div>
+        <div class="domain-initiatives">
+          <div class="init-chip" style="color:var(--purple);border-left-color:var(--purple)">
+            <span class="init-name">Personaliseringsprogr.</span>
+            <span class="init-badge tag-purple">Prog</span>
+          </div>
+          <div class="init-chip" style="color:var(--blue);border-left-color:var(--blue)">
+            <span class="init-name">Play Nordic Expansion</span>
+            <span class="init-badge tag-blue">Koord</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain-card">
+        <div class="domain-icon">📊</div>
+        <div class="domain-name">Data & Personalisering</div>
+        <div class="domain-initiatives">
+          <div class="init-chip" style="color:var(--purple);border-left-color:var(--purple)">
+            <span class="init-name">Personaliseringsprogr.</span>
+            <span class="init-badge tag-purple">Prog</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain-card">
+        <div class="domain-icon">🎬</div>
+        <div class="domain-name">Medieworkflows</div>
+        <div class="domain-initiatives">
+          <div class="init-chip" style="color:var(--amber);border-left-color:var(--amber)">
+            <span class="init-name">Medieworkflow Auto.</span>
+            <span class="init-badge tag-amber">PL</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain-card">
+        <div class="domain-icon">⚙️</div>
+        <div class="domain-name">Tech Enabling / IDP</div>
+        <div class="domain-initiatives">
+          <div class="init-chip" style="color:var(--amber);border-left-color:var(--amber)">
+            <span class="init-name">Medieworkflow Auto.</span>
+            <span class="init-badge tag-amber">PL</span>
+          </div>
+          <div class="init-chip" style="color:var(--green);border-left-color:var(--green)">
+            <span class="init-name">IDP 2.0 Upgrade</span>
+            <span class="init-badge tag-green">Team</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain-card">
+        <div class="domain-icon">🎨</div>
+        <div class="domain-name">Brugeroplevelse</div>
+        <div class="domain-initiatives">
+          <div class="init-chip" style="color:var(--purple);border-left-color:var(--purple)">
+            <span class="init-name">Personaliseringsprogr.</span>
+            <span class="init-badge tag-purple">Prog</span>
+          </div>
+          <div class="init-chip" style="color:var(--blue);border-left-color:var(--blue)">
+            <span class="init-name">Play Nordic Expansion</span>
+            <span class="init-badge tag-blue">Koord</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain-card">
+        <div class="domain-icon">☁️</div>
+        <div class="domain-name">Platform & Arkitektur</div>
+        <div class="domain-initiatives">
+          <div class="init-chip" style="color:var(--amber);border-left-color:var(--amber)">
+            <span class="init-name">EU-udbud: CDN Platform</span>
+            <span class="init-badge tag-amber">PL</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain-card">
+        <div class="domain-icon">🔒</div>
+        <div class="domain-name">Sikkerhed & Compliance</div>
+        <div class="domain-initiatives">
+          <div class="init-chip" style="color:var(--amber);border-left-color:var(--amber)">
+            <span class="init-name">EU-udbud: CDN Platform</span>
+            <span class="init-badge tag-amber">PL</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Initiative detail list -->
+    <div class="initiatives-list">
+
+      <div class="init-row">
+        <div style="font-size:1.5rem">🎯</div>
+        <div class="init-row-left">
+          <div class="init-row-name">Personaliseringsprogrammet</div>
+          <div class="init-row-domains">Data & Personalisering · Streaming & Play · Brugeroplevelse · 3 domæner · 12+ mdr</div>
+          <div style="font-size:0.78rem;color:var(--soft);margin-top:0.3rem">Bedre data om indhold understøtter søgning og anbefalinger på TV 2 Play. Kerneinitiativ for personlig public service-strategi.</div>
+        </div>
+        <div class="init-row-right">
+          <span class="level-badge tag-purple">Programledelse</span>
+          <span style="font-size:0.72rem;color:var(--soft)">Høj strategisk prioritet</span>
+        </div>
+      </div>
+
+      <div class="init-row">
+        <div style="font-size:1.5rem">🤖</div>
+        <div class="init-row-left">
+          <div class="init-row-name">Medieworkflow Automatisering</div>
+          <div class="init-row-domains">Medieworkflows · Tech Enabling · Live & Distribution · 3 domæner · 9 mdr</div>
+          <div style="font-size:0.78rem;color:var(--soft);margin-top:0.3rem">Automatisering af manuelle trin fra modtagelse til publicering — reducerer fejl og frigør kapacitet i redaktionelle workflows.</div>
+        </div>
+        <div class="init-row-right">
+          <span class="level-badge tag-amber">Projektleder</span>
+          <span style="font-size:0.72rem;color:var(--soft)">Høj kompleksitet</span>
+        </div>
+      </div>
+
+      <div class="init-row">
+        <div style="font-size:1.5rem">📋</div>
+        <div class="init-row-left">
+          <div class="init-row-name">EU-udbud: CDN Platform</div>
+          <div class="init-row-domains">Platform & Arkitektur · Sikkerhed & Compliance · 2 domæner · 6 mdr</div>
+          <div style="font-size:0.78rem;color:var(--soft);margin-top:0.3rem">Større teknologianskaffelse af CDN-infrastruktur via EU-udbudsprocedure. Kræver tæt koordination med Legal og vendor management.</div>
+        </div>
+        <div class="init-row-right">
+          <span class="level-badge tag-amber">Projektleder</span>
+          <span style="font-size:0.72rem;color:var(--soft)">Middel kompleksitet</span>
+        </div>
+      </div>
+
+      <div class="init-row">
+        <div style="font-size:1.5rem">🌍</div>
+        <div class="init-row-left">
+          <div class="init-row-name">Play Nordic Expansion</div>
+          <div class="init-row-domains">Streaming & Play · Brugeroplevelse · 2 domæner · 4 mdr</div>
+          <div style="font-size:0.78rem;color:var(--soft);margin-top:0.3rem">Tilpasning af TV 2 Play til nordiske markeder. Koordination af produktteams — ingen tung styring nødvendig.</div>
+        </div>
+        <div class="init-row-right">
+          <span class="level-badge tag-blue">Koordinator</span>
+          <span style="font-size:0.72rem;color:var(--soft)">Lav kompleksitet</span>
+        </div>
+      </div>
+
+      <div class="init-row">
+        <div style="font-size:1.5rem">🛠️</div>
+        <div class="init-row-left">
+          <div class="init-row-name">IDP 2.0 Upgrade</div>
+          <div class="init-row-domains">Tech Enabling / IDP · 1 domæne · 3 mdr</div>
+          <div style="font-size:0.78rem;color:var(--soft);margin-top:0.3rem">Intern opgradering af developer platform. Klart scope, ét team, lav afhængighed — styres direkte af teamet.</div>
+        </div>
+        <div class="init-row-right">
+          <span class="level-badge tag-green">Team-ledet</span>
+          <span style="font-size:0.72rem;color:var(--soft)">Lav kompleksitet</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- OKR kobling -->
+    <div class="okr-strip">
+      <h3>🎯 OKR-kobling — sådan hænger initiativerne sammen med domænernes mål</h3>
+      <div class="okr-grid">
+        <div class="okr-card">
+          <div class="okr-obj">O: Øg engagement på TV 2 Play</div>
+          <div class="okr-kr">KR1: Personaliserede anbefalinger til 80% af sessioner Q3</div>
+          <div class="okr-kr">KR2: Søgeresultaternes relevans +35% (MRR)</div>
+          <div style="margin-top:0.6rem;font-size:0.72rem;color:rgba(255,255,255,0.4)">↑ Personaliseringsprogrammet</div>
+        </div>
+        <div class="okr-card">
+          <div class="okr-obj">O: Reducer time-to-publish med 60%</div>
+          <div class="okr-kr">KR1: &lt; 8 min fra modtagelse til live publicering</div>
+          <div class="okr-kr">KR2: 0 manuelle trin i standard workflow Q4</div>
+          <div style="margin-top:0.6rem;font-size:0.72rem;color:rgba(255,255,255,0.4)">↑ Medieworkflow Automatisering</div>
+        </div>
+        <div class="okr-card">
+          <div class="okr-obj">O: Fremtidssikr distributionsplatform</div>
+          <div class="okr-kr">KR1: CDN-kontrakt underskrevet Q2 inden for budget</div>
+          <div class="okr-kr">KR2: Latency reduceret 25% i peak-perioder</div>
+          <div style="margin-top:0.6rem;font-size:0.72rem;color:rgba(255,255,255,0.4)">↑ EU-udbud: CDN Platform</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ GOVERNANCE MODEL ══ -->
+<section id="model">
+  <div class="section-inner">
+    <div class="section-label">Governance-model — år 1</div>
+    <h2>Principper for projektledelse i en produktorganisation</h2>
+    <p class="section-sub">En model der er let nok til at blive brugt — og tydelig nok til at give reel transparens. Hiring manageren satte det præcist: "enkel og tydelig, og naturlig sammen med produktorganisationen."</p>
+    <div class="divider"></div>
+
+    <div class="principles-grid">
+      <div class="principle-card">
+        <div class="principle-num">Princip 01</div>
+        <div class="principle-title">Produkt ejer — PL understøtter</div>
+        <div class="principle-body">Produktteamet har altid det primære ejerskab og beslutningsmandat. Projektlederen bringer struktur, overblik og koordination — ikke kontrol. PL-rollen er faciliterende, ikke styrende.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">Princip 02</div>
+        <div class="principle-title">Mandat følger kompleksitet</div>
+        <div class="principle-body">Fire niveauer — Team-ledet, Koordinator, Projektleder, Programledelse — tildeles systematisk baseret på afhængigheder, varighed og strategisk vægt. Ikke personpræferencer.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">Princip 03</div>
+        <div class="principle-title">Transparens som standard</div>
+        <div class="principle-body">Portfolio-overblikket er synligt for alle — ledelse, produktteams og stakeholdere. Ingen initiativer gemmer sig. Status opdateres ugentligt, ikke ved milestones.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">Princip 04</div>
+        <div class="principle-title">Snitflader er primær risiko</div>
+        <div class="principle-body">I en DDD-organisation med løst koblede teams opstår de fleste forsinkelser i grænsefladen mellem domæner. PL-teamets primære opgave er at eje og løse disse snitflader proaktivt.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">Princip 05</div>
+        <div class="principle-title">OKR-kobling er obligatorisk</div>
+        <div class="principle-body">Intet initiativ med tilknyttet projektleder eksisterer uden eksplicit kobling til mindst ét domænes OKR. Det sikrer at PL-teamets kapacitet altid anvendes på det der giver strategisk værdi.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">Princip 06</div>
+        <div class="principle-title">Modellen evalueres løbende</div>
+        <div class="principle-body">Governance-modellen er ikke statisk. Kvartalsvise retrospektiver med produktteams og ledelse justerer modellen baseret på hvad der faktisk virker — ikke hvad der ser pænt ud på papir.</div>
+      </div>
+    </div>
+
+    <!-- Decision flow table -->
+    <div class="decision-flow">
+      <h3>Beslutningsmatrix — hvornår bringes hvilken rolle i spil?</h3>
+      <div class="flow-header">
+        <div class="flow-header-cell" style="flex:1.2">Niveau</div>
+        <div class="flow-header-cell fh2">Kriterier</div>
+        <div class="flow-header-cell" style="flex:2">Mandat & ansvar</div>
+      </div>
+
+      <div class="flow-row">
+        <div class="flow-cell f-team" style="flex:1.2;border-radius:0.5rem 0 0 0.5rem">✅ Team-ledet</div>
+        <div class="flow-crit">1 domæne · lav kompleksitet · &lt; 3 måneder · ingen tværgående afhængigheder</div>
+        <div class="flow-mandate flow-cell f-team">Teamet styrer selv. PL-teamet er ikke involveret.</div>
+      </div>
+      <div class="flow-row">
+        <div class="flow-cell f-coord" style="flex:1.2;border-radius:0.5rem 0 0 0.5rem">🔵 Koordinator</div>
+        <div class="flow-crit">2–3 domæner · middel varighed · kendte afhængigheder · lav strategisk vægt</div>
+        <div class="flow-mandate flow-cell f-coord">PL faciliterer snitflader og sikrer synlighed. Ingen formel styring.</div>
+      </div>
+      <div class="flow-row">
+        <div class="flow-cell f-pm" style="flex:1.2;border-radius:0.5rem 0 0 0.5rem">🟡 Projektleder</div>
+        <div class="flow-crit">2+ domæner · høj kompleksitet eller varighed 3–9 mdr · ekstern partner eller udbud</div>
+        <div class="flow-mandate flow-cell f-pm">PL ejer plan, risici og snitflader. Rapporterer til ledelse og stakeholdere.</div>
+      </div>
+      <div class="flow-row">
+        <div class="flow-cell f-prog" style="flex:1.2;border-radius:0.5rem 0 0 0.5rem">🟣 Programledelse</div>
+        <div class="flow-crit">4+ domæner · strategisk · &gt; 9 måneder · flere parallelle projektspor</div>
+        <div class="flow-mandate flow-cell f-prog">Programleder koordinerer på tværs af projektledere og domæner. Direkte reference til teknologidirektør.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p><strong>Søren Kim Hansen</strong> · IT Service Manager & Leader · Mini MBA in Artificial Intelligence (2026)</p>
+  <p style="margin-top:0.5rem"><a href="ai_showcase.html">← AI Showcase</a> · <a href="cv_showcase.html">← CV</a> · <a href="https://linkedin.com/in/soren-kim-hansen-year2026" target="_blank">LinkedIn</a></p>
+  <p style="margin-top:0.75rem;opacity:0.4">Proof of concept · Udarbejdet som del af ansøgning til TV 2 Teknologi · 2026</p>
+</footer>
+
+<script>
+// ── Initiativ-klassificering ──
+const selections = { domains: null, strategic: null, complexity: null, duration: null };
+
+function selectOpt(el) {
+  const group = el.dataset.group;
+  const val   = parseInt(el.dataset.val);
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selections[group] = val;
+}
+
+function classify() {
+  const { domains, strategic, complexity, duration } = selections;
+  if (!domains || !strategic || !complexity || !duration) {
+    document.getElementById('clf-result').innerHTML =
+      '<div class="clf-placeholder" style="color:var(--tv2)">Udfyld alle fire faktorer for at se anbefalingen.</div>';
+    return;
+  }
+
+  const score = domains + strategic + complexity + duration;
+
+  let icon, title, desc, tags, bg, col;
+
+  if (score <= 5) {
+    icon = '✅'; title = 'Team-ledet';
+    col = 'var(--green)';
+    desc = 'Initiativet er afgrænset til ét domæne med lav kompleksitet og korte tidshorisonter. Produktteamet styrer selv — PL-teamet involveres ikke. Overvåges via domænets egne OKRs.';
+    tags = ['1 domæne', 'Team autonomi', 'Ingen PL-kapacitet'];
+  } else if (score <= 7) {
+    icon = '🔵'; title = 'Koordinator';
+    col = 'var(--blue)';
+    desc = 'Initiativet berører 2–3 domæner med kendte snitflader. En koordinator fra PL-teamet faciliterer tværgående kommunikation og sikrer synlighed — uden formel projektledelse.';
+    tags = ['2–3 domæner', 'Facilitering', 'Lav overhead'];
+  } else if (score <= 10) {
+    icon = '🟡'; title = 'Projektleder';
+    col = 'var(--amber)';
+    desc = 'Kompleksiteten og afhængighederne kræver formel projektledelse. En dedikeret PL ejer plan, risici og snitflader. Rapporterer til afdelingsleder og relevante stakeholdere.';
+    tags = ['Formel styring', 'Risikostyring', 'Stakeholder-rapportering'];
+  } else {
+    icon = '🟣'; title = 'Programledelse';
+    col = 'var(--purple)';
+    desc = 'Initiativets omfang og strategiske vægt kræver programledelse med koordination på tværs af projektledere og domæner. Direkte reference til teknologidirektør.';
+    tags = ['4+ domæner', 'Strategisk', 'C-level synlighed'];
+  }
+
+  const tagHtml = tags.map(t =>
+    `<span class="result-tag" style="color:${col};border-color:${col}">${t}</span>`
+  ).join('');
+
+  document.getElementById('clf-result').innerHTML = `
+    <div class="result-icon">${icon}</div>
+    <div class="result-title" style="color:${col}">${title}</div>
+    <div class="result-desc">${desc}</div>
+    <div class="result-tags">${tagHtml}</div>
+    <div style="margin-top:1.25rem;font-size:0.74rem;color:var(--soft)">Score: ${score}/12 · Baseret på 4 faktorer</div>
+  `;
+}
+</script>
+</body>
+</html>
