@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projektgovernance Model — AI-assisteret</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --accent: #2f81f7;
+    --accent2: #3fb950;
+    --warn: #d29922;
+    --purple: #8b5cf6;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; }
+
+  /* ── NAV ─────────────────────────────────────────────────────────────── */
+  nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 100; }
+  nav h1 { font-size: 1rem; font-weight: 600; color: var(--text); }
+  .badge { background: var(--accent); color: #fff; font-size: 0.65rem; padding: 2px 8px; border-radius: 20px; font-weight: 600; letter-spacing: .05em; }
+  .ai-status { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
+  .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .ai-dot.online { background: var(--accent2); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  /* ── HERO ─────────────────────────────────────────────────────────────── */
+  .hero { padding: 4rem 2rem 3rem; max-width: 900px; margin: 0 auto; }
+  .hero h2 { font-size: 2.4rem; font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+  .hero p { color: var(--muted); font-size: 1.1rem; max-width: 600px; }
+  .tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+  .tag { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: .8rem; color: var(--muted); }
+
+  /* ── SECTIONS ─────────────────────────────────────────────────────────── */
+  section { max-width: 900px; margin: 0 auto; padding: 2.5rem 2rem; }
+  section + section { border-top: 1px solid var(--border); }
+  h3 { font-size: 1.4rem; font-weight: 600; margin-bottom: 1.5rem; }
+  h4 { font-size: 1rem; font-weight: 600; color: var(--muted); margin-bottom: .75rem; }
+
+  /* ── SCORING TOOL ─────────────────────────────────────────────────────── */
+  .factors { display: grid; gap: 1rem; }
+  .factor { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+  .factor label { display: block; font-weight: 500; margin-bottom: .75rem; font-size: .95rem; }
+  .factor label span { color: var(--accent); margin-right: .4rem; }
+  .options { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .opt { background: var(--surface2); border: 2px solid var(--border); border-radius: 8px; padding: .5rem 1rem; font-size: .85rem; cursor: pointer; transition: all .15s; color: var(--text); }
+  .opt:hover { border-color: var(--accent); }
+  .opt.selected { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .assess-btn { margin-top: 1.5rem; background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: .75rem 2rem; font-size: 1rem; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+  .assess-btn:hover { opacity: .85; }
+  .assess-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* ── RESULT BOX ───────────────────────────────────────────────────────── */
+  .result-box { display: none; margin-top: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+  .result-box.show { display: block; }
+  .result-level { font-size: 1.5rem; font-weight: 700; margin-bottom: .25rem; }
+  .result-score { color: var(--muted); font-size: .85rem; margin-bottom: 1rem; }
+  .level-0 { color: var(--accent2); }
+  .level-1 { color: var(--accent); }
+  .level-2 { color: var(--warn); }
+  .level-3 { color: var(--purple); }
+
+  /* ── AI EXPLAIN ───────────────────────────────────────────────────────── */
+  .ai-explain-btn { margin-top: 1rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 8px; padding: .5rem 1.25rem; font-size: .85rem; cursor: pointer; transition: all .15s; }
+  .ai-explain-btn:hover { background: var(--accent); color: #fff; }
+  .ai-explain-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .ai-response { margin-top: 1rem; background: var(--surface2); border-radius: 8px; padding: 1rem; font-size: .9rem; line-height: 1.7; color: var(--text); min-height: 2rem; display: none; white-space: pre-wrap; }
+  .ai-response.show { display: block; }
+  .ai-typing { display: inline-block; width: 6px; height: 14px; background: var(--accent); border-radius: 2px; animation: blink .7s infinite; vertical-align: text-bottom; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── PROJECT DESCRIPTION GENERATOR ───────────────────────────────────── */
+  .gen-area { display: grid; gap: 1rem; }
+  .gen-input { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; color: var(--text); font-size: .95rem; font-family: inherit; resize: vertical; min-height: 100px; width: 100%; }
+  .gen-input:focus { outline: none; border-color: var(--accent); }
+  .gen-input::placeholder { color: var(--muted); }
+  .gen-row { display: flex; gap: .75rem; align-items: flex-start; flex-wrap: wrap; }
+  .gen-select { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: .5rem .75rem; color: var(--text); font-size: .85rem; }
+  .gen-btn { background: var(--accent2); color: #fff; border: none; border-radius: 8px; padding: .6rem 1.5rem; font-size: .9rem; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+  .gen-btn:hover { opacity: .85; }
+  .gen-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .gen-output { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; font-size: .9rem; line-height: 1.8; display: none; white-space: pre-wrap; }
+  .gen-output.show { display: block; }
+
+  /* ── PRINCIPLES ───────────────────────────────────────────────────────── */
+  .principles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+  .principle { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+  .principle .num { font-size: .75rem; color: var(--accent); font-weight: 700; letter-spacing: .1em; margin-bottom: .4rem; }
+  .principle h4 { color: var(--text); font-size: .95rem; margin-bottom: .5rem; }
+  .principle p { color: var(--muted); font-size: .85rem; line-height: 1.6; }
+
+  /* ── MATRIX ───────────────────────────────────────────────────────────── */
+  .matrix { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  .matrix th { text-align: left; padding: .75rem 1rem; background: var(--surface2); color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); }
+  .matrix td { padding: .75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .matrix tr:last-child td { border-bottom: none; }
+  .matrix tr:hover td { background: var(--surface2); }
+
+  /* ── CHAT WIDGET ──────────────────────────────────────────────────────── */
+  #chat-toggle { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(47,129,247,.4); z-index: 1000; transition: transform .2s; }
+  #chat-toggle:hover { transform: scale(1.1); }
+  #chat-toggle svg { width: 22px; height: 22px; fill: #fff; }
+  #chat-window { position: fixed; bottom: 5rem; right: 1.5rem; width: 360px; max-height: 500px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; display: none; flex-direction: column; z-index: 999; box-shadow: 0 8px 40px rgba(0,0,0,.5); overflow: hidden; }
+  #chat-window.open { display: flex; }
+  .chat-header { background: var(--accent); padding: .75rem 1rem; font-weight: 600; font-size: .9rem; display: flex; align-items: center; gap: .5rem; }
+  .chat-header svg { width: 16px; height: 16px; fill: #fff; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
+  .msg { max-width: 85%; border-radius: 10px; padding: .6rem .9rem; font-size: .85rem; line-height: 1.6; }
+  .msg.user { background: var(--accent); color: #fff; align-self: flex-end; }
+  .msg.ai { background: var(--surface2); color: var(--text); align-self: flex-start; white-space: pre-wrap; }
+  .chat-input-row { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid var(--border); }
+  .chat-input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: .5rem .75rem; color: var(--text); font-size: .85rem; font-family: inherit; resize: none; }
+  .chat-input:focus { outline: none; border-color: var(--accent); }
+  .chat-send { background: var(--accent); border: none; border-radius: 8px; padding: .5rem .9rem; cursor: pointer; color: #fff; font-weight: 600; font-size: .85rem; transition: opacity .15s; }
+  .chat-send:hover { opacity: .85; }
+  .chat-send:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* ── FOOTER ───────────────────────────────────────────────────────────── */
+  footer { text-align: center; padding: 3rem 2rem; color: var(--muted); font-size: .8rem; border-top: 1px solid var(--border); }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ── API CONFIG ───────────────────────────────────────────────────────── */
+  .config-bar { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: .75rem 1rem; font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .config-bar input { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: .3rem .6rem; color: var(--text); font-size: .8rem; width: 260px; }
+  .config-bar input:focus { outline: none; border-color: var(--accent); }
+
+  @media (max-width: 600px) {
+    .hero h2 { font-size: 1.6rem; }
+    #chat-window { width: calc(100vw - 2rem); right: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <h1>Projektgovernance</h1>
+  <span class="badge">AI-assisteret</span>
+  <div class="ai-status" onclick="checkAI()">
+    <div class="ai-dot" id="ai-dot"></div>
+    <span id="ai-status-text">Tjekker AI…</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h2>En projektmodel der virker i en produktorganisation</h2>
+  <p>En governance-model der er let nok til at blive brugt — og tydelig nok til at give reel transparens. Nu med AI-assisteret forklaring og projektrådgivning.</p>
+  <div class="tags">
+    <span class="tag">Domain-Driven Design</span>
+    <span class="tag">OKR-alignment</span>
+    <span class="tag">Agil programledelse</span>
+    <span class="tag">Governance without bureaucracy</span>
+    <span class="tag">AI-assisteret</span>
+  </div>
+</div>
+
+<!-- SCORING TOOL -->
+<section id="klassificering">
+  <h3>⚡ Vurder et initiativ</h3>
+  <p style="color:var(--muted);margin-bottom:1.5rem;font-size:.9rem;">Besvar de fire faktorer — modellen beregner det anbefalede governance-niveau. AI kan derefter forklare anbefalingen og generere en projektbeskrivelse.</p>
+
+  <!-- API config -->
+  <div class="config-bar">
+    🔗 AI endpoint:
+    <input type="text" id="api-url" value="https://api.ai-viden.dk" placeholder="https://api.ai-viden.dk">
+    <input type="text" id="api-model" value="llama3.2:3b" placeholder="model" style="width:120px">
+  </div>
+
+  <div class="factors">
+    <div class="factor">
+      <label><span>1.</span> Antal domæner/afdelinger involveret</label>
+      <div class="options">
+        <button class="opt" data-group="domains" data-val="1" onclick="select(this)">1 domæne</button>
+        <button class="opt" data-group="domains" data-val="2" onclick="select(this)">2–3 domæner</button>
+        <button class="opt" data-group="domains" data-val="3" onclick="select(this)">4+ domæner</button>
+      </div>
+    </div>
+    <div class="factor">
+      <label><span>2.</span> Strategisk prioritet</label>
+      <div class="options">
+        <button class="opt" data-group="strategy" data-val="1" onclick="select(this)">Lav</button>
+        <button class="opt" data-group="strategy" data-val="2" onclick="select(this)">Middel</button>
+        <button class="opt" data-group="strategy" data-val="3" onclick="select(this)">Høj</button>
+      </div>
+    </div>
+    <div class="factor">
+      <label><span>3.</span> Teknisk kompleksitet &amp; afhængigheder</label>
+      <div class="options">
+        <button class="opt" data-group="complexity" data-val="1" onclick="select(this)">Lav</button>
+        <button class="opt" data-group="complexity" data-val="2" onclick="select(this)">Middel</button>
+        <button class="opt" data-group="complexity" data-val="3" onclick="select(this)">Høj</button>
+      </div>
+    </div>
+    <div class="factor">
+      <label><span>4.</span> Estimeret varighed</label>
+      <div class="options">
+        <button class="opt" data-group="duration" data-val="1" onclick="select(this)">&lt; 3 mdr</button>
+        <button class="opt" data-group="duration" data-val="2" onclick="select(this)">3–9 mdr</button>
+        <button class="opt" data-group="duration" data-val="3" onclick="select(this)">&gt; 9 mdr</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="assess-btn" onclick="assess()" id="assess-btn" disabled>Vurder initiativ →</button>
+
+  <div class="result-box" id="result-box">
+    <div class="result-level" id="result-level"></div>
+    <div class="result-score" id="result-score"></div>
+    <div id="result-desc" style="color:var(--muted);font-size:.9rem;margin-bottom:1rem;"></div>
+    <button class="ai-explain-btn" id="ai-explain-btn" onclick="aiExplain()">🤖 Lad AI forklare anbefalingen</button>
+    <div class="ai-response" id="ai-response"></div>
+  </div>
+</section>
+
+<!-- AI PROJECT DESCRIPTION GENERATOR -->
+<section>
+  <h3>✍️ Generer projektbeskrivelse</h3>
+  <p style="color:var(--muted);margin-bottom:1.5rem;font-size:.9rem;">Beskriv dit initiativ kort — AI genererer en struktureret projektbeskrivelse med governance-anbefaling.</p>
+  <div class="gen-area">
+    <textarea class="gen-input" id="gen-input" placeholder="F.eks.: Vi skal integrere vores CRM-system med et nyt ERP-system på tværs af salg, økonomi og IT. Projektet løber over 6 måneder og er strategisk vigtigt for digital transformation."></textarea>
+    <div class="gen-row">
+      <select class="gen-select" id="gen-lang">
+        <option value="dansk">Dansk</option>
+        <option value="engelsk">Engelsk</option>
+      </select>
+      <select class="gen-select" id="gen-style">
+        <option value="kort og præcis">Kort og præcis</option>
+        <option value="detaljeret og formel">Detaljeret og formel</option>
+        <option value="executive summary">Executive summary</option>
+      </select>
+      <button class="gen-btn" id="gen-btn" onclick="generateDesc()">Generer beskrivelse →</button>
+    </div>
+    <div class="gen-output" id="gen-output"></div>
+  </div>
+</section>
+
+<!-- PRINCIPLES -->
+<section>
+  <h3>Principper for projektledelse i en produktorganisation</h3>
+  <div class="principles">
+    <div class="principle">
+      <div class="num">PRINCIP 01</div>
+      <h4>Produkt ejer — PL understøtter</h4>
+      <p>Produktteamet har altid det primære ejerskab og beslutningsmandat. Projektlederen bringer struktur og koordination — ikke kontrol.</p>
+    </div>
+    <div class="principle">
+      <div class="num">PRINCIP 02</div>
+      <h4>Mandat følger kompleksitet</h4>
+      <p>Fire niveauer tildeles systematisk baseret på afhængigheder, varighed og strategisk vægt — ikke personpræferencer.</p>
+    </div>
+    <div class="principle">
+      <div class="num">PRINCIP 03</div>
+      <h4>Transparens som standard</h4>
+      <p>Portfolio-overblikket er synligt for alle. Ingen initiativer gemmer sig. Status opdateres ugentligt, ikke ved milestones.</p>
+    </div>
+    <div class="principle">
+      <div class="num">PRINCIP 04</div>
+      <h4>Snitflader er primær risiko</h4>
+      <p>I en produktorganisation opstår de fleste forsinkelser i grænsefladen mellem domæner. PL-teamets primære opgave er at eje disse proaktivt.</p>
+    </div>
+    <div class="principle">
+      <div class="num">PRINCIP 05</div>
+      <h4>OKR-kobling er obligatorisk</h4>
+      <p>Intet initiativ med tilknyttet projektleder eksisterer uden eksplicit kobling til mindst ét strategisk mål.</p>
+    </div>
+    <div class="principle">
+      <div class="num">PRINCIP 06</div>
+      <h4>Modellen evalueres løbende</h4>
+      <p>Kvartalsvise retrospektiver justerer modellen baseret på hvad der faktisk virker — ikke hvad der ser pænt ud på papir.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MATRIX -->
+<section>
+  <h3>Beslutningsmatrix</h3>
+  <table class="matrix">
+    <thead>
+      <tr>
+        <th>Niveau</th>
+        <th>Kriterier</th>
+        <th>Mandat &amp; ansvar</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong style="color:var(--accent2)">✅ Team-ledet</strong></td>
+        <td>1 domæne · lav kompleksitet · &lt; 3 måneder</td>
+        <td>Teamet styrer selv. PL-teamet er ikke involveret.</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent)">🔵 Koordinator</strong></td>
+        <td>2–3 domæner · middel varighed · kendte afhængigheder</td>
+        <td>PL faciliterer snitflader og sikrer synlighed.</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--warn)">🟡 Projektleder</strong></td>
+        <td>2+ domæner · høj kompleksitet · 3–9 mdr</td>
+        <td>PL ejer plan, risici og snitflader. Rapporterer til ledelse.</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--purple)">🟣 Programledelse</strong></td>
+        <td>4+ domæner · strategisk · &gt; 9 måneder</td>
+        <td>Programleder koordinerer på tværs af projektledere og domæner.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  Projektgovernance Model · AI-assisteret via <a href="https://ai-viden.dk">ai-viden.dk</a> · Søren Kim Hansen
+</footer>
+
+<!-- CHAT TOGGLE -->
+<button id="chat-toggle" onclick="toggleChat()" title="AI Projektassistent">
+  <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+</button>
+
+<!-- CHAT WINDOW -->
+<div id="chat-window">
+  <div class="chat-header">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+    AI Projektassistent
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="msg ai">Hej! Jeg kan hjælpe med spørgsmål om projektledelse, governance-niveauer, OKR-kobling og projektorganisering. Hvad vil du vide?</div>
+  </div>
+  <div class="chat-input-row">
+    <textarea class="chat-input" id="chat-input" rows="1" placeholder="Stil et spørgsmål…" onkeydown="chatKey(event)"></textarea>
+    <button class="chat-send" id="chat-send" onclick="chatSend()">Send</button>
+  </div>
+</div>
+
+<script>
+// ── KONFIGURATION ────────────────────────────────────────────────────────
+const SYSTEM_PROMPT = `Du er en erfaren projektleder og governance-ekspert med speciale i projektledelse i produktorganisationer der arbejder med Domain-Driven Design og OKR.
+
+Du kender denne governance-model med fire niveauer:
+- Team-ledet (score 4-5): 1 domæne, lav kompleksitet, under 3 måneder. Teamet styrer selv.
+- Koordinator (score 6-7): 2-3 domæner, kendte afhængigheder, lav strategisk vægt. PL faciliterer.
+- Projektleder (score 8-10): 2+ domæner, høj kompleksitet, 3-9 måneder, ekstern partner. PL ejer plan og risici.
+- Programledelse (score 11-12): 4+ domæner, strategisk vigtig, over 9 måneder. Programleder koordinerer.
+
+Svar præcist, praktisk og på dansk. Hold svar kortfattede medmindre brugeren beder om detaljer.`;
+
+const scores = { domains: 0, strategy: 0, complexity: 0, duration: 0 };
+const chatHistory = [{ role: 'system', content: SYSTEM_PROMPT }];
+
+function getApiUrl() { return document.getElementById('api-url').value.trim(); }
+function getModel() { return document.getElementById('api-model').value.trim() || 'llama3.2:3b'; }
+
+// ── AI STATUS ────────────────────────────────────────────────────────────
+async function checkAI() {
+  const dot = document.getElementById('ai-dot');
+  const txt = document.getElementById('ai-status-text');
+  txt.textContent = 'Tjekker…';
+  try {
+    const r = await fetch(getApiUrl() + '/api/tags', { signal: AbortSignal.timeout(4000) });
+    if (r.ok) {
+      dot.className = 'ai-dot online';
+      txt.textContent = 'AI online';
+    } else { throw new Error(); }
+  } catch {
+    dot.className = 'ai-dot';
+    txt.textContent = 'AI offline';
+  }
+}
+checkAI();
+
+// ── SCORING ──────────────────────────────────────────────────────────────
+function select(btn) {
+  const group = btn.dataset.group;
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  scores[group] = parseInt(btn.dataset.val);
+  const all = Object.values(scores).every(v => v > 0);
+  document.getElementById('assess-btn').disabled = !all;
+}
+
+function assess() {
+  const total = Object.values(scores).reduce((a, b) => a + b, 0);
+  let level, cls, desc;
+  if (total <= 5) {
+    level = '✅ Team-ledet'; cls = 'level-0';
+    desc = '1 domæne, lav kompleksitet og kort varighed. Teamet styrer selv uden PL-involvering.';
+  } else if (total <= 7) {
+    level = '🔵 Koordinator'; cls = 'level-1';
+    desc = '2–3 domæner med kendte afhængigheder. En koordinator faciliterer snitflader og synlighed.';
+  } else if (total <= 10) {
+    level = '🟡 Projektleder'; cls = 'level-2';
+    desc = 'Høj kompleksitet eller lang varighed. En projektleder ejer plan, risici og rapportering.';
+  } else {
+    level = '🟣 Programledelse'; cls = 'level-3';
+    desc = '4+ domæner, strategisk initiativ over 9+ måneder. Programleder koordinerer på tværs af PL\'er.';
+  }
+  document.getElementById('result-level').className = 'result-level ' + cls;
+  document.getElementById('result-level').textContent = level;
+  document.getElementById('result-score').textContent = `Score: ${total} / 12 point`;
+  document.getElementById('result-desc').textContent = desc;
+  document.getElementById('result-box').className = 'result-box show';
+  document.getElementById('ai-response').className = 'ai-response';
+  document.getElementById('ai-response').textContent = '';
+  document.getElementById('ai-explain-btn').disabled = false;
+  document.getElementById('ai-explain-btn').textContent = '🤖 Lad AI forklare anbefalingen';
+}
+
+// ── AI EXPLAIN ───────────────────────────────────────────────────────────
+async function aiExplain() {
+  const btn = document.getElementById('ai-explain-btn');
+  const box = document.getElementById('ai-response');
+  const level = document.getElementById('result-level').textContent;
+  const score = document.getElementById('result-score').textContent;
+  const domainOpt = document.querySelector('[data-group="domains"].selected')?.textContent || '';
+  const stratOpt  = document.querySelector('[data-group="strategy"].selected')?.textContent || '';
+  const compOpt   = document.querySelector('[data-group="complexity"].selected')?.textContent || '';
+  const durOpt    = document.querySelector('[data-group="duration"].selected')?.textContent || '';
+
+  btn.disabled = true;
+  btn.textContent = '🤖 Genererer forklaring…';
+  box.className = 'ai-response show';
+  box.innerHTML = '<span class="ai-typing"></span>';
+
+  const prompt = `Et initiativ er netop vurderet til: ${level} (${score}).
+Parametre: ${domainOpt} involveret, strategisk prioritet: ${stratOpt}, kompleksitet: ${compOpt}, varighed: ${durOpt}.
+
+Forklar i 3-4 sætninger: (1) hvorfor dette governance-niveau er det rigtige valg, (2) hvad det konkret betyder for teamet og projektlederen, og (3) hvad man særligt skal holde øje med på dette niveau.`;
+
+  await streamResponse([
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: prompt }
+  ], box, () => {
+    btn.textContent = '🤖 Forklaring genereret';
+  });
+}
+
+// ── GENERATE DESCRIPTION ─────────────────────────────────────────────────
+async function generateDesc() {
+  const input = document.getElementById('gen-input').value.trim();
+  if (!input) return alert('Beskriv dit initiativ først.');
+  const lang = document.getElementById('gen-lang').value;
+  const style = document.getElementById('gen-style').value;
+  const btn = document.getElementById('gen-btn');
+  const out = document.getElementById('gen-output');
+
+  btn.disabled = true;
+  btn.textContent = 'Genererer…';
+  out.className = 'gen-output show';
+  out.innerHTML = '<span class="ai-typing"></span>';
+
+  const prompt = `Baseret på følgende initiativbeskrivelse, generer en ${style} projektbeskrivelse på ${lang}. Inkluder: projekttitel, formål, omfang, forventet governance-niveau (brug modellen med Team-ledet/Koordinator/Projektleder/Programledelse) og 2-3 kritiske succesfaktorer.
+
+Initiativ: ${input}`;
+
+  await streamResponse([
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: prompt }
+  ], out, () => {
+    btn.disabled = false;
+    btn.textContent = 'Generer beskrivelse →';
+  });
+}
+
+// ── CHAT ─────────────────────────────────────────────────────────────────
+function toggleChat() {
+  const w = document.getElementById('chat-window');
+  w.classList.toggle('open');
+  if (w.classList.contains('open')) document.getElementById('chat-input').focus();
+}
+
+function chatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chatSend(); }
+}
+
+async function chatSend() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML += `<div class="msg user">${escHtml(msg)}</div>`;
+  chatHistory.push({ role: 'user', content: msg });
+
+  const aiMsg = document.createElement('div');
+  aiMsg.className = 'msg ai';
+  aiMsg.innerHTML = '<span class="ai-typing"></span>';
+  msgs.appendChild(aiMsg);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  document.getElementById('chat-send').disabled = true;
+
+  const finalText = await streamResponse(chatHistory, aiMsg, () => {
+    document.getElementById('chat-send').disabled = false;
+    msgs.scrollTop = msgs.scrollHeight;
+  });
+  chatHistory.push({ role: 'assistant', content: finalText });
+}
+
+// ── STREAM HELPER ─────────────────────────────────────────────────────────
+async function streamResponse(messages, targetEl, onDone) {
+  let full = '';
+  try {
+    const res = await fetch(getApiUrl() + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: getModel(), messages, stream: true }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    targetEl.textContent = '';
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      for (const line of dec.decode(value).split('\n').filter(Boolean)) {
+        try {
+          const chunk = JSON.parse(line);
+          const tok = chunk.message?.content ?? '';
+          if (tok) { full += tok; targetEl.textContent = full; }
+        } catch {}
+      }
+    }
+  } catch (e) {
+    targetEl.textContent = `⚠️ Kunne ikke nå AI: ${e.message}. Tjek at api.ai-viden.dk er tilgængeligt.`;
+  }
+  onDone?.(full);
+  return full;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
